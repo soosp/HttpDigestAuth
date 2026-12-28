@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-28
+
 ### Fixed
 
 - `restore()` is quiet on ESP32 when nothing was ever saved. It opens its
@@ -99,7 +101,8 @@ All notable changes to this project will be documented in this file.
 
 - First public release
 
-[unreleased]: https://github.com/soosp/HttpDigestAuth/compare/0.4.1...HEAD
+[unreleased]: https://github.com/soosp/HttpDigestAuth/compare/0.4.2...HEAD
+[0.4.2]: https://github.com/soosp/HttpDigestAuth/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/soosp/HttpDigestAuth/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/soosp/HttpDigestAuth/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/soosp/HttpDigestAuth/compare/0.3.0...0.3.1
