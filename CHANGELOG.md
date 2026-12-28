@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- `restore()` is quiet on ESP32 when nothing was ever saved. It opens its
+  namespace read-only, and the core's `Preferences::begin()` logs a namespace
+  that does not exist yet at error level (`nvs_open failed: NOT_FOUND`) on
+  every boot of a device that has not saved its credentials. `nvs_open()` is
+  now asked first, which gives the same answer without the line; the absence
+  is logged at debug level. Only `NOT_FOUND` is answered there — any other
+  failure still goes to `begin()` and is reported. The return value is
+  unchanged, and so are ESP8266 and AVR.
+
 ## [0.4.1] - 2026-10-16
 
 ### Changed

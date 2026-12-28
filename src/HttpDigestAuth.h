@@ -8,6 +8,9 @@
   // on ESP8266)
   #include <Preferences.h>
   using Prefs = Preferences;
+  #if defined(ARDUINO_ARCH_ESP32)
+    #include <nvs.h>   // _beginRead asks NVS itself whether a namespace exists
+  #endif
 #elif defined(ARDUINO_ARCH_AVR)
   // Use akkoyun/MD5 implementation
   #include <MD5.h>
@@ -293,7 +296,7 @@ public:
   bool restore(const char* ns = "auth") {
     if (!_lock()) return false;
     Prefs p;
-    bool ok = (p.begin(ns, _RO_MODE));
+    bool ok = _beginRead(p, ns);
     if (ok) {
       // Load already saved data
       ok = p.isKey("isInitialized");
@@ -404,4 +407,30 @@ private:
 
   /** @brief Read-only mode for Preferences library */
   const bool _RO_MODE = true;
+
+  /**
+   * @brief Opens @p ns for reading; false, quietly, when nothing was ever
+   *        saved there.
+   *
+   * A namespace that does not exist yet is what restore() finds on a device
+   * that has never saved its credentials — a normal state. The ESP32 core's
+   * Preferences::begin() logs it at error level all the same ("nvs_open
+   * failed: NOT_FOUND"), so nvs_open() is asked first: the same answer,
+   * without the line. Only NOT_FOUND is answered here; any other failure is
+   * left to begin(), which reports it. On ESP8266 and AVR the call goes
+   * straight through.
+   */
+  bool _beginRead(Prefs& p, const char* ns) {
+#if defined(ARDUINO_ARCH_ESP32)
+    nvs_handle_t h;
+    const esp_err_t err = nvs_open(ns, NVS_READONLY, &h);
+    if (err == ESP_OK) {
+      nvs_close(h);
+    } else if (err == ESP_ERR_NVS_NOT_FOUND) {
+      log_d("%s: nothing saved yet, nothing to restore", ns);
+      return false;
+    }
+#endif
+    return p.begin(ns, _RO_MODE);
+  }
 };
